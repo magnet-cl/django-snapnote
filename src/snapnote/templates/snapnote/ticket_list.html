@@ -3,7 +3,7 @@
 {% block content %}
 <link rel="stylesheet" href="{% static 'snapnote/management.css' %}">
 <div class="snapnote-wrap">
-  <h1>{% trans "Tickets" %}</h1>
+  <h1>{% if is_manager %}{% trans "Tickets" %}{% else %}{% trans "My tickets" %}{% endif %}</h1>
   <form method="get" class="snapnote-filter">
     {{ filter_form.q }} {{ filter_form.status }}{% if jira_enabled %} {{ filter_form.jira }}{% endif %}
     <button type="submit" class="snapnote-btn">{% trans "Filter" %}</button>
@@ -11,7 +11,7 @@
   <table class="snapnote-table">
     <thead><tr>
       <th>#</th><th>{% trans "Title" %}</th><th>{% trans "Page" %}</th>
-      <th>Jira</th><th>{% trans "Reported by" %}</th><th>{% trans "Status" %}</th><th>{% trans "Created at" %}</th>
+      {% if is_manager %}<th>Jira</th><th>{% trans "Reported by" %}</th>{% endif %}<th>{% trans "Status" %}</th><th>{% trans "Created at" %}</th>
     </tr></thead>
     <tbody>
     {% for ticket in object_list %}
@@ -19,13 +19,13 @@
         <td>{{ ticket.pk }}</td>
         <td><a href="{{ ticket.get_absolute_url }}">{{ ticket.title }}</a></td>
         <td>{{ ticket.page_path }}</td>
-        <td>{% if ticket.jira_url %}<a href="{{ ticket.jira_url }}" rel="noopener noreferrer">{{ ticket.jira_key }}</a>{% elif ticket.jira_key %}{{ ticket.jira_key }}{% elif ticket.jira_error %}<span class="snapnote-badge snapnote-badge-open" title="{{ ticket.jira_error }}">{% trans "Jira failed" %}</span>{% else %}-{% endif %}</td>
-        <td>{{ ticket.reported_by|default:"-" }}</td>
+        {% if is_manager %}<td>{% if ticket.jira_url %}<a href="{{ ticket.jira_url }}" rel="noopener noreferrer">{{ ticket.jira_key }}</a>{% elif ticket.jira_key %}{{ ticket.jira_key }}{% elif ticket.jira_error %}<span class="snapnote-badge snapnote-badge-open" title="{{ ticket.jira_error }}">{% trans "Jira failed" %}</span>{% else %}-{% endif %}</td>
+        <td>{{ ticket.reported_by|default:"-" }}</td>{% endif %}
         <td>{% include "snapnote/includes/status_badge.html" %}</td>
         <td>{{ ticket.created_at }}</td>
       </tr>
     {% empty %}
-      <tr><td colspan="7" class="snapnote-empty">{% trans "No tickets found." %}</td></tr>
+      <tr><td colspan="{% if is_manager %}7{% else %}5{% endif %}" class="snapnote-empty">{% trans "No tickets found." %}</td></tr>
     {% endfor %}
     </tbody>
   </table>

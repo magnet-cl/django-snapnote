@@ -4,15 +4,13 @@
 <link rel="stylesheet" href="{% static 'snapnote/management.css' %}">
 {% with ticket=object %}
 <div class="snapnote-wrap">
-  <p><a href="{% url 'snapnote:ticket_list' %}">&larr; {% trans "Tickets" %}</a></p>
+  <p><a href="{% url 'snapnote:ticket_list' %}">&larr; {% if is_manager %}{% trans "Tickets" %}{% else %}{% trans "My tickets" %}{% endif %}</a></p>
   <h1>{{ ticket }}</h1>
   <div class="snapnote-actions">
-    {% if perms.snapnote.change_ticket %}
-      {% if ticket.status == "open" %}
+    {% if can_close %}
       <form method="post" action="{% url 'snapnote:ticket_close' ticket.pk %}">{% csrf_token %}<button class="snapnote-btn snapnote-btn-ok" type="submit">{% trans "Close" %}</button></form>
-      {% else %}
+    {% elif ticket.status != "open" and perms.snapnote.change_ticket %}
       <form method="post" action="{% url 'snapnote:ticket_reopen' ticket.pk %}">{% csrf_token %}<button class="snapnote-btn" type="submit">{% trans "Reopen" %}</button></form>
-      {% endif %}
     {% endif %}
     {% if perms.snapnote.delete_ticket %}
       <a class="snapnote-btn snapnote-btn-danger" href="{% url 'snapnote:ticket_delete' ticket.pk %}">{% trans "Delete" %}</a>
@@ -20,10 +18,10 @@
   </div>
   <table class="snapnote-table snapnote-detail">
     <tr><th>{% trans "Status" %}</th><td>{% include "snapnote/includes/status_badge.html" %}</td></tr>
-    <tr><th>{% trans "Reported by" %}</th><td>{{ ticket.reported_by|default:"-" }}</td></tr>
+    {% if is_manager %}<tr><th>{% trans "Reported by" %}</th><td>{{ ticket.reported_by|default:"-" }}</td></tr>{% endif %}
     <tr><th>{% trans "Created at" %}</th><td>{{ ticket.created_at }}</td></tr>
-    {% if ticket.closed_at %}<tr><th>{% trans "Closed" %}</th><td>{{ ticket.closed_at }} ({{ ticket.closed_by|default:"-" }})</td></tr>{% endif %}
-    {% if ticket.jira_key or ticket.jira_error %}<tr><th>Jira</th><td>
+    {% if ticket.closed_at %}<tr><th>{% trans "Closed" %}</th><td>{{ ticket.closed_at }}{% if is_manager %} ({{ ticket.closed_by|default:"-" }}){% endif %}</td></tr>{% endif %}
+    {% if is_manager and ticket.jira_key or is_manager and ticket.jira_error %}<tr><th>Jira</th><td>
       {% if ticket.jira_key %}
         {% if ticket.jira_url %}<a href="{{ ticket.jira_url }}" rel="noopener noreferrer">{{ ticket.jira_key }}</a>{% else %}{{ ticket.jira_key }}{% endif %}
         {% if ticket.jira_error %}<span class="snapnote-badge snapnote-badge-open">{{ ticket.jira_error }}</span>{% endif %}

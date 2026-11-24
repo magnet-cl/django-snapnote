@@ -3,6 +3,7 @@ import time
 
 from django.contrib.auth.mixins import PermissionRequiredMixin
 from django.core.cache import cache
+from django.core.exceptions import PermissionDenied
 from django.http import Http404, HttpResponseRedirect, JsonResponse
 from django.shortcuts import get_object_or_404
 from django.urls import reverse, reverse_lazy
@@ -67,7 +68,32 @@ class ReportView(View):
 
 
 class ManagementMixin(PermissionRequiredMixin):
-    """Login (redirect) and model permission (403) required; can be switched off."""
+    """Login (redirect) and model permission (403) required; can be switched off.
+
+    Views with ``reporter_allowed`` are also open to users who pass ``SNAPNOTE_CAN_REPORT``
+    without the model permission; they only reach the tickets they reported (see ``scope``).
+    """
+
+    reporter_allowed = False
+
+    def has_permission(self):
+        if super().has_permission():
+            return True
+        user = self.request.user
+        return (
+            self.reporter_allowed
+            and user.is_authenticated
+            and bool(conf.get_callable("CAN_REPORT")(user))
+        )
+
+    def is_manager(self):
+        return self.request.user.has_perm(self.permission_required)
+
+    def scope(self, queryset):
+        """Managers see every ticket; reporters only their own."""
+        if self.is_manager():
+            return queryset
+        return queryset.filter(reported_by=self.request.user)
 
     def dispatch(self, request, *args, **kwargs):
         if not conf.get("ENABLE_MANAGEMENT_VIEWS"):
@@ -77,19 +103,22 @@ class ManagementMixin(PermissionRequiredMixin):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["snapnote_base_template"] = conf.get("BASE_TEMPLATE") or "snapnote/base.html"
-        context["jira_enabled"] = conf.jira_enabled()
+        context["is_manager"] = self.is_manager()
+        # Jira data is internal: reporters never see it.
+        context["jira_enabled"] = conf.jira_enabled() and context["is_manager"]
         return context
 
 
 class TicketListView(ManagementMixin, ListView):
     permission_required = "snapnote.view_ticket"
+    reporter_allowed = True
     model = Ticket
     paginate_by = 25
     template_name = "snapnote/ticket_list.html"
 
     def get_queryset(self):
         self.filter_form = TicketFilterForm(self.request.GET)
-        return self.filter_form.filter(Ticket.objects.select_related("reported_by"))
+        return self.filter_form.filter(self.scope(Ticket.objects.select_related("reported_by")))
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -102,8 +131,20 @@ class TicketListView(ManagementMixin, ListView):
 
 class TicketDetailView(ManagementMixin, DetailView):
     permission_required = "snapnote.view_ticket"
+    reporter_allowed = True
     model = Ticket
     template_name = "snapnote/ticket_detail.html"
+
+    def get_queryset(self):
+        return self.scope(Ticket.objects.select_related("reported_by", "closed_by"))
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        user = self.request.user
+        context["can_close"] = self.object.status == Ticket.Status.OPEN and (
+            user.has_perm("snapnote.change_ticket") or self.object.reported_by_id == user.pk
+        )
+        return context
 
 
 class TicketDeleteView(ManagementMixin, DeleteView):
@@ -118,10 +159,19 @@ class StatusChangeView(ManagementMixin, View):
     http_method_names = ["post"]
     close = True
 
+    @property
+    def reporter_allowed(self):  # reporters may close their own tickets, never reopen them
+        return self.close
+
     def post(self, request, pk):
         ticket = get_object_or_404(Ticket, pk=pk)
+        if not self.is_manager() and ticket.reported_by_id != request.user.pk:
+            # Someone else's ticket: 403 for who may view tickets, 404 (no id leak) for the rest.
+            raise PermissionDenied if request.user.has_perm("snapnote.view_ticket") else Http404
         if self.close:
-            ticket.close(request.user)
+            # A reporter cannot overwrite who closed a ticket and when.
+            if self.is_manager() or ticket.status == Ticket.Status.OPEN:
+                ticket.close(request.user)
         else:
             ticket.reopen()
         return HttpResponseRedirect(reverse("snapnote:ticket_detail", kwargs={"pk": ticket.pk}))

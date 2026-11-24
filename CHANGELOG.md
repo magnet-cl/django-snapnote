@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Reporters can list ("My tickets"), open and close the tickets they reported, without Django permissions: any
+  user who passes `SNAPNOTE_CAN_REPORT` reaches the existing list/detail/close views, scoped to their own tickets.
+  They never see Jira data or who closed a ticket, and cannot reopen, delete or retry Jira. Users with the model
+  permissions keep seeing everything. Re-closing an already closed ticket does not overwrite its audit data.
+
 ## 0.8.0
 
 - The report button no longer closes what the user wants to show in the screenshot: it doesn't take focus and its

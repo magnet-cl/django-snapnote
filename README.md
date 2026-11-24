@@ -36,7 +36,7 @@ Then `python manage.py migrate`. Uploaded images use your `MEDIA_ROOT`/storage.
 | `SNAPNOTE_NOTIFIERS` | `["snapnote.notifiers.email"]` | Callables `(ticket, absolute_url)` run after a ticket is created |
 | `SNAPNOTE_NOTIFY_EMAILS` | `[]` | Recipients of the email notifier (nothing is sent if empty) |
 | `SNAPNOTE_BASE_TEMPLATE` | `None` | Template the management views extend; it only needs `{% block content %}` |
-| `SNAPNOTE_ENABLE_MANAGEMENT_VIEWS` | `True` | List/detail views (the admin is always registered) |
+| `SNAPNOTE_ENABLE_MANAGEMENT_VIEWS` | `True` | List/detail views (the admin is always registered). Also switches off "My tickets" |
 | `SNAPNOTE_SEARCH_UNACCENT` | `False` | Accent-insensitive search (PostgreSQL + `django.contrib.postgres` only) |
 | `SNAPNOTE_MAX_UPLOAD_MB` | `5` | Per-image size limit |
 | `SNAPNOTE_MAX_DIMENSION` | `8000` | Max width/height in pixels |
@@ -46,6 +46,11 @@ Then `python manage.py migrate`. Uploaded images use your `MEDIA_ROOT`/storage.
 | `SNAPNOTE_SLACK_WEBHOOK_URL`, `SNAPNOTE_SLACK_TIMEOUT` | `""`, `10` | Incoming webhook (required) and HTTP timeout of the Slack notifier |
 | `SNAPNOTE_BASE_URL` | `""` | Public site URL used to link tickets from Jira issues created by `snapnote_retry_jira` |
 | `SNAPNOTE_AUTO_INJECT` | `False` | Also add `snapnote.middleware.AutoInjectMiddleware` to `MIDDLEWARE` to insert the button automatically. Incompatible with strict CSP and streaming responses |
+
+**My tickets.** Users who pass `SNAPNOTE_CAN_REPORT` but have no Django permissions get the same list, detail and
+**Close** views limited to the tickets they reported (other people's tickets return 404). They do not see Jira
+data or who closed a ticket, and cannot reopen, delete or retry Jira; those need the model permissions. Link them to
+`{% url 'snapnote:ticket_list' %}` from your own menu.
 
 Customise the look by overriding CSS variables on `#snapnote-root`
 (`--snapnote-accent`, `--snapnote-accent-text`, `--snapnote-z-index`, `--snapnote-font`).

@@ -161,6 +161,9 @@ msgstr "No recortar"
 msgid "Tickets"
 msgstr "Tickets"
 
+msgid "My tickets"
+msgstr "Mis tickets"
+
 msgid "Filter"
 msgstr "Filtrar"
 

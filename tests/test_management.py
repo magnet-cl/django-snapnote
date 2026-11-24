@@ -8,7 +8,8 @@ def test_list_requires_login(client):
     assert response.status_code == 302 and response["Location"].startswith("/login/")
 
 
-def test_list_forbidden_without_permission(user_client):
+def test_list_forbidden_without_permission(user_client, settings):
+    settings.SNAPNOTE_CAN_REPORT = "tests.helpers.nobody"
     assert user_client.get(reverse("snapnote:ticket_list")).status_code == 403
 
 
