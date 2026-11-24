@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.9.0
 
 - Reporters can list ("My tickets"), open and close the tickets they reported, without Django permissions: any
   user who passes `SNAPNOTE_CAN_REPORT` reaches the existing list/detail/close views, scoped to their own tickets.
