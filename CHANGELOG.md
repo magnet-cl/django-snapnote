@@ -1,9 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.10.0
 
 - New setting `SNAPNOTE_REPORT_PERMISSION` (`"app_label.codename"`): only users with that permission see the report
   button and can report. It is combined with `SNAPNOTE_CAN_REPORT`, and also applies to "My tickets".
+  System check `snapnote.W004` warns if the value is malformed.
 
 ## 0.9.0
 
