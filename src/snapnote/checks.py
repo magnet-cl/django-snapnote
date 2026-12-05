@@ -40,4 +40,20 @@ def check_settings(app_configs, **kwargs):
                 id="snapnote.W003",
             )
         )
+    permission = conf.get("REPORT_PERMISSION")
+    if permission is not None and not _valid_permission(permission):
+        messages.append(
+            Warning(
+                "SNAPNOTE_REPORT_PERMISSION is malformed.",
+                hint='Use "app_label.codename" or None. As it is, nobody can report.',
+                id="snapnote.W004",
+            )
+        )
     return messages
+
+
+def _valid_permission(value):
+    if not isinstance(value, str):
+        return False
+    app_label, dot, codename = value.partition(".")
+    return bool(dot and app_label and codename and "." not in codename)

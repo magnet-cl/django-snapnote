@@ -53,3 +53,18 @@ def test_my_tickets_requires_report_permission(user_client, user, settings, make
 
 def test_unset_by_default(user_client):
     assert b"snapnote-root" in user_client.get("/").content
+
+
+def _w004():
+    from django.core.checks import run_checks
+
+    return [m for m in run_checks() if m.id == "snapnote.W004"]
+
+
+def test_check_flags_malformed_permission(settings):
+    for bad in ["add_ticket", "a.b.c", ".x", "x.", ["snapnote.add_ticket"]]:
+        settings.SNAPNOTE_REPORT_PERMISSION = bad
+        assert _w004(), bad
+    for good in [None, PERM]:
+        settings.SNAPNOTE_REPORT_PERMISSION = good
+        assert not _w004(), good

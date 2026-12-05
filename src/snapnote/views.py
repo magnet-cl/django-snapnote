@@ -71,8 +71,9 @@ class ReportView(View):
 class ManagementMixin(PermissionRequiredMixin):
     """Login (redirect) and model permission (403) required; can be switched off.
 
-    Views with ``reporter_allowed`` are also open to users who pass ``SNAPNOTE_CAN_REPORT``
-    without the model permission; they only reach the tickets they reported (see ``scope``).
+    Views with ``reporter_allowed`` are also open to users who pass ``can_report()``
+    (``SNAPNOTE_CAN_REPORT`` and ``SNAPNOTE_REPORT_PERMISSION``) without the model
+    permission; they only reach the tickets they reported (see ``scope``).
     """
 
     reporter_allowed = False

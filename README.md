@@ -60,7 +60,7 @@ Customise the look by overriding CSS variables on `#snapnote-root`
 
 Reporting follows `SNAPNOTE_CAN_REPORT` and, if set, `SNAPNOTE_REPORT_PERMISSION = "myapp.can_report_problem"`
 (any permission of your project, also via groups; superusers always have it). The button is hidden and the
-endpoint returns 403 for users without it. Managing uses the model permissions
+endpoint returns 403 for users without it. `manage.py check` warns (`snapnote.W004`) if the value is malformed. Managing uses the model permissions
 `snapnote.view_ticket`, `change_ticket` and `delete_ticket` (superusers have them all).
 Anonymous users are redirected to `LOGIN_URL`; authenticated users without permission get 403.
 
