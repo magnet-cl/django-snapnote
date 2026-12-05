@@ -5,6 +5,7 @@ from django.urls import reverse
 from django.utils.translation import gettext as _
 
 from .. import conf
+from ..permissions import can_report
 
 register = template.Library()
 
@@ -38,15 +39,14 @@ def get_labels():
     }
 
 
-def can_report(request):
-    user = getattr(request, "user", None)
-    return bool(user and user.is_authenticated and conf.get_callable("CAN_REPORT")(user))
+def request_can_report(request):
+    return can_report(getattr(request, "user", None))
 
 
 @register.inclusion_tag("snapnote/button.html", takes_context=True)
 def snapnote_button(context):
     request = context.get("request")
-    if request is None or not can_report(request):
+    if request is None or not request_can_report(request):
         return {"show": False}
     # Also makes sure the CSRF cookie is set. The token travels in the props because the
     # cookie may be unreadable from JS (CSRF_COOKIE_HTTPONLY) or absent (CSRF_USE_SESSIONS).

@@ -3,6 +3,8 @@ from django.utils.module_loading import import_string
 
 DEFAULTS = {
     "CAN_REPORT": "snapnote.permissions.is_authenticated",
+    # Optional permission ("app_label.codename") also required to see the button and report.
+    "REPORT_PERMISSION": None,
     "NOTIFIERS": ["snapnote.notifiers.email"],
     "NOTIFY_EMAILS": [],
     "BASE_TEMPLATE": None,

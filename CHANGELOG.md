@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- New setting `SNAPNOTE_REPORT_PERMISSION` (`"app_label.codename"`): only users with that permission see the report
+  button and can report. It is combined with `SNAPNOTE_CAN_REPORT`, and also applies to "My tickets".
+
 ## 0.9.0
 
 - Reporters can list ("My tickets"), open and close the tickets they reported, without Django permissions: any

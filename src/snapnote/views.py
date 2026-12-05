@@ -13,6 +13,7 @@ from django.views.generic import DeleteView, DetailView, ListView
 from . import conf
 from .forms import TicketFilterForm, TicketReportForm
 from .models import Ticket
+from .permissions import can_report
 from .signals import ticket_created
 
 logger = logging.getLogger("snapnote")
@@ -47,7 +48,7 @@ class ReportView(View):
 
     def post(self, request):
         user = request.user
-        if not user.is_authenticated or not conf.get_callable("CAN_REPORT")(user):
+        if not can_report(user):
             return JsonResponse({"detail": "forbidden"}, status=403)
         if is_throttled(user):
             return JsonResponse({"detail": "throttled"}, status=429)
@@ -80,11 +81,7 @@ class ManagementMixin(PermissionRequiredMixin):
         if super().has_permission():
             return True
         user = self.request.user
-        return (
-            self.reporter_allowed
-            and user.is_authenticated
-            and bool(conf.get_callable("CAN_REPORT")(user))
-        )
+        return self.reporter_allowed and can_report(user)
 
     def is_manager(self):
         return self.request.user.has_perm(self.permission_required)

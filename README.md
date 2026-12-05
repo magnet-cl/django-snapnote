@@ -33,6 +33,7 @@ Then `python manage.py migrate`. Uploaded images use your `MEDIA_ROOT`/storage.
 | Setting | Default | Purpose |
 | --- | --- | --- |
 | `SNAPNOTE_CAN_REPORT` | `"snapnote.permissions.is_authenticated"` | Dotted path to `user -> bool`: who sees the button and may report |
+| `SNAPNOTE_REPORT_PERMISSION` | `None` | Optional Django permission (`"app_label.codename"`) users must also have to see the button and report. Combined with `CAN_REPORT` (both must pass) |
 | `SNAPNOTE_NOTIFIERS` | `["snapnote.notifiers.email"]` | Callables `(ticket, absolute_url)` run after a ticket is created |
 | `SNAPNOTE_NOTIFY_EMAILS` | `[]` | Recipients of the email notifier (nothing is sent if empty) |
 | `SNAPNOTE_BASE_TEMPLATE` | `None` | Template the management views extend; it only needs `{% block content %}` |
@@ -57,7 +58,9 @@ Customise the look by overriding CSS variables on `#snapnote-root`
 
 ## Permissions
 
-Reporting follows `SNAPNOTE_CAN_REPORT`. Managing uses the model permissions
+Reporting follows `SNAPNOTE_CAN_REPORT` and, if set, `SNAPNOTE_REPORT_PERMISSION = "myapp.can_report_problem"`
+(any permission of your project, also via groups; superusers always have it). The button is hidden and the
+endpoint returns 403 for users without it. Managing uses the model permissions
 `snapnote.view_ticket`, `change_ticket` and `delete_ticket` (superusers have them all).
 Anonymous users are redirected to `LOGIN_URL`; authenticated users without permission get 403.
 
