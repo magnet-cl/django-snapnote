@@ -44,6 +44,12 @@ sensitive data: never commit `.snapnote-tickets/` or paste its contents into the
 3. **Understand the problem.** From the page URL, find the route, view, template or component
    behind it. State in one or two sentences what is wrong, what was expected and your evidence.
    If the report is too vague to act on, ask the user instead of guessing.
+   If the ticket asks for a **new feature or a behaviour change** rather than reporting a bug, check
+   that the description says what is needed: expected behaviour, who uses it, where it lives in the
+   UI, edge cases and what is out of scope. If anything is unclear or open to more than one
+   reasonable interpretation, ask the user your questions (grouped in one message) and wait for the
+   answers before writing code. Do not invent requirements; if the description is already clear
+   enough, say how you understood it and continue.
 4. **Reproduce.** Prefer a failing test that captures the problem. If it cannot be reproduced,
    say so and explain what you checked.
 5. **Fix.** Make the smallest change that solves the reported problem. Do not refactor or fix

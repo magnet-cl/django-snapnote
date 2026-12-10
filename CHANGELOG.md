@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.11.1
+
+- The `/ticket` command template now asks the user for clarifications before coding when a ticket requests a new
+  feature or behaviour change and the description leaves something unclear. Reinstall it with
+  `snapnote_install_claude_command` to get the change.
+
 ## 0.11.0
 
 - Tickets created before Jira was configured can now get their issue: the detail view shows **Create Jira issue**
