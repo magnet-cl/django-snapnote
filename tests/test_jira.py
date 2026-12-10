@@ -304,3 +304,60 @@ def test_retry_command(jira_on, settings, make_ticket):
     settings.SNAPNOTE_NOTIFIERS = ["snapnote.notifiers.email"]
     with pytest.raises(CommandError):
         call_command("snapnote_retry_jira")
+
+
+def test_detail_shows_create_button_for_untried_ticket(jira_on, manager_client, make_ticket):
+    ticket = make_ticket()
+    html = manager_client.get(ticket.get_absolute_url()).content.decode()
+    assert "Create Jira issue" in html and f"/snapnote/{ticket.pk}/jira/retry/" in html
+
+
+def test_create_button_hidden_when_jira_is_not_configured(manager_client, make_ticket):
+    html = manager_client.get(make_ticket().get_absolute_url()).content.decode()
+    assert "Create Jira issue" not in html and "jira/retry" not in html
+
+
+def test_create_button_hidden_without_change_permission(jira_on, client, db, make_ticket):
+    from django.contrib.auth import get_user_model
+    from django.contrib.auth.models import Permission
+
+    User = get_user_model()
+    viewer = User.objects.create_user(**{User.USERNAME_FIELD: "viewer"}, password="x")
+    viewer.user_permissions.add(Permission.objects.get(codename="view_ticket"))
+    client.force_login(viewer)
+    html = client.get(make_ticket().get_absolute_url()).content.decode()
+    assert "Create Jira issue" not in html
+
+
+def test_retry_view_creates_issue_for_untried_ticket(jira_on, manager_client, make_ticket):
+    ticket = make_ticket()
+    with mock.patch("urllib.request.urlopen", fake_urlopen([])):
+        manager_client.post(f"/snapnote/{ticket.pk}/jira/retry/")
+    ticket.refresh_from_db()
+    assert ticket.jira_key == "APP-7"
+
+
+def test_retry_command_include_untried(jira_on, make_ticket):
+    from django.core.management import call_command
+    from django.core.management.base import CommandError
+
+    from snapnote.models import Ticket
+
+    open_t = make_ticket()
+    closed_t = make_ticket(status=Ticket.Status.CLOSED)
+    calls = []
+    with mock.patch("urllib.request.urlopen", fake_urlopen(calls)):
+        call_command("snapnote_retry_jira")  # default: untried are left alone
+        assert calls == []
+        call_command("snapnote_retry_jira", include_untried=True, dry_run=True)
+        assert calls == []
+        call_command("snapnote_retry_jira", include_untried=True)
+    open_t.refresh_from_db()
+    closed_t.refresh_from_db()
+    assert open_t.jira_key == "APP-7" and closed_t.jira_key == ""
+    with mock.patch("urllib.request.urlopen", fake_urlopen([])):
+        call_command("snapnote_retry_jira", include_untried=True, all=True)
+    closed_t.refresh_from_db()
+    assert closed_t.jira_key == "APP-7"
+    with pytest.raises(CommandError):
+        call_command("snapnote_retry_jira", all=True)

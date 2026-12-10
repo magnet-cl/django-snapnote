@@ -220,3 +220,6 @@ msgstr "Sin Jira"
 
 msgid "Retry Jira"
 msgstr "Reintentar Jira"
+
+msgid "Create Jira issue"
+msgstr "Crear issue de Jira"

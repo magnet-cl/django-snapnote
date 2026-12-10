@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Tickets created before Jira was configured can now get their issue: the detail view shows **Create Jira issue**
+  for tickets with no Jira key and no error (only when Jira is enabled and the user has `change_ticket`), and
+  `snapnote_retry_jira --include-untried` also processes open tickets that never tried (`--all` adds closed ones).
+
 ## 0.10.0
 
 - New setting `SNAPNOTE_REPORT_PERMISSION` (`"app_label.codename"`): only users with that permission see the report

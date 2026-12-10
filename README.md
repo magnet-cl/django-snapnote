@@ -121,6 +121,10 @@ detail view. To retry in bulk (for example after a Jira outage):
 python manage.py snapnote_retry_jira [--dry-run]
 ```
 
+Tickets created before Jira was configured have no error to retry: the detail view shows **Create Jira issue**
+for them, and `snapnote_retry_jira --include-untried` creates issues for the open ones (add `--all` to include
+closed tickets).
+
 Set `SNAPNOTE_BASE_URL = "https://your-site.example.com"` so those issues link back to the ticket.
 A retry never creates a second issue for a ticket that already has a key. If the issue is created but
 an attachment fails, the key is kept and the error is shown next to it. Failures that happened before
