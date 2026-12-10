@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.11.0
 
 - Tickets created before Jira was configured can now get their issue: the detail view shows **Create Jira issue**
   for tickets with no Jira key and no error (only when Jira is enabled and the user has `change_ticket`), and
